@@ -18,6 +18,9 @@ pull requests, or to check a message against the wrong examples at the end.
 - **Default branch in a PR repo** (protected `main`, PR history): ask first, or commit on
   a new branch.
 - **Breaking change:** `!` after the type (`feat!: ...`) and a `BREAKING CHANGE: ...` footer.
+- **Squashing a whole history** (only when asked; back up first with `git bundle create`):
+  NEVER `git switch --orphan` + `git add -A`: it empties the tracked tree, `.gitignore`
+  too, and sweeps in ignored files. Use `git reset --hard $(git commit-tree HEAD^{tree} -m "...")`.
 
 ## Wrong messages
 
