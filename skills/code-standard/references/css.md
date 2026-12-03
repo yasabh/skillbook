@@ -24,6 +24,8 @@ Read with `SKILL.md` §2. MUST/NEVER = hard rule; SHOULD = default.
 - NEVER use `100vh` or leave body height unset under CSS `zoom`; use `html { height:
   100% }` + `body { min-height: 100% }`, or the background tiles.
 - Flat selectors (one or two levels). No `!important` except the `[hidden]` rule.
+- NEVER set a color inline on an element that needs `:hover`/`:focus` styling: inline beats
+  the stylesheet, so the hover silently does nothing. Use a class.
 - Order in the file: tokens, base, layout, components, states, media queries.
 
 ## Performance
