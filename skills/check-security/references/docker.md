@@ -25,6 +25,9 @@ docker save myapp:dev -o /tmp/myapp.tar
 docker run --rm -v /tmp/myapp.tar:/img.tar:ro aquasec/trivy:<version> image --input /img.tar
 ```
 
+- MUST: a project that builds images has a `make scan` target: the pinned trivy, each
+  image piped in with `docker save` (never the Docker socket), `--ignore-unfixed
+  --severity HIGH,CRITICAL`, DB in a named cache volume. One command to re-check.
 - Second opinion when a result is decisive: `grype <image> --only-fixed`. `docker scout
   compare` / `recommendations` if Scout is available.
 
@@ -51,6 +54,12 @@ differs from upstream's; upstream ranges make false positives on distro packages
 - No secrets in layers or build args (`docker history --no-trunc <image>` shows them).
 - Multi-stage builds so build tools don't ship; no package-manager caches.
 - Exposed ports and mounted sockets (`/var/run/docker.sock`) are deliberate.
+- A sidecar built from another service's image inherits its HEALTHCHECK and shows
+  "unhealthy" forever → `healthcheck: disable: true` or its own check.
+- Prove a memory limit is enforced with a test, not by reading state: `docker run --rm
+  -m 32m --memory-swap 32m node:<tag> node -e '<allocate 200 MB>'` must exit 137. The
+  host's `cgroup.controllers` and `0B` in `docker stats` for long-running containers
+  both once suggested limits were off when they worked.
 
 ## Data at rest
 
@@ -61,6 +70,16 @@ differs from upstream's; upstream ranges make false positives on distro packages
   check that refuses to run when the data dir isn't on dm-crypt (`/sys/dev/block/<maj:min>/dm/uuid`
   starts with `CRYPT-`, also via `slaves/`). Matching a device name is not a check.
 - Swap on an unencrypted disk leaks tmpfs and process memory: no swap, or encrypted swap.
+- Docker mounts tmpfs `noexec` by default: point build temp dirs (`GOTMPDIR` etc.) at the
+  encrypted data volume instead of adding `exec` to /tmp.
 
 Pin and roll out with `update-deps`; its Docker specifics are in its own
 `references/docker.md`.
+
+## Self-hosted CI runners
+
+- MUST: a signing job runs on its own runner (own container, UID, data dir, registered
+  to that repo only), never on one shared with other repos; host-executor jobs share
+  processes, `/proc` and caches.
+- MUST: write a signing key only to tmpfs and remove it in a `trap`; give secrets only to
+  pushes on the default branch.

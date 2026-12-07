@@ -11,7 +11,7 @@ files (open Agent Skills format), so other tools can read `skills/` directly.
 | ------------------ | ------------------------------------------------------------------------------------------------------------ |
 | `baseline-project` | Bring a project (new, existing or drifted) to the team standard: audit, interview, then docs via `write-docs` |
 | `check-security`   | Find what is actually risky (CVEs, secrets, config, access) and the smallest safe fix                        |
-| `code-standard`    | Small web apps (page + backend): maintainable first, then light on resources, then secure                    |
+| `code-standard`    | Small web apps (page + backend): secure first, then maintainable, then light on resources                    |
 | `commit-git`       | Conventional Commits, one piece of work per commit, short why; only when asked                               |
 | `debug-safely`     | Find a bug's cause without making it worse: reproduce, read-only on prod, one change, lock it with a test    |
 | `save-session`     | Save what a session learned in the right place; learns how you want replies                                  |

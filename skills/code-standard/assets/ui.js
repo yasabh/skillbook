@@ -1,4 +1,4 @@
-// ui.js v1 — house UI helpers (code-standard skill). Framework-free ES module.
+// ui.js v4 — house UI helpers (code-standard skill). Framework-free ES module.
 // Copied into each project; fix it in skillbook first, then copy again.
 
 /**
@@ -48,17 +48,84 @@ export function ago(ts) {
   return new Date(ts * 1000).toLocaleString([], opts);
 }
 
+const API_TIMEOUT_MS = 15000;
+
 /**
  * JSON request under api/, relative to the page. A body is sent as JSON, which the
- * server's CSRF check expects. A non-2xx answer throws an Error with its error text.
+ * server's CSRF check expects. A non-2xx answer throws an Error with its error text;
+ * no answer within 15 s throws "No answer from the server" (pass opts.signal to override).
+ * A redirect (the gate sent it to sign-in) or a 401 means the session is gone: the
+ * session-ended overlay takes the page, then it throws.
  */
 export async function api(path, opts) {
   const headers = { Accept: "application/json" };
   if (opts?.body) headers["Content-Type"] = "application/json";
-  const r = await fetch("api/" + path, { headers, ...opts });
+  const signal = opts?.signal ?? AbortSignal.timeout(API_TIMEOUT_MS);
+  let r;
+  try {
+    r = await fetch("api/" + path, { headers, ...opts, signal });
+  } catch (e) {
+    if (e.name === "TimeoutError") throw new Error("No answer from the server", { cause: e });
+    throw e;
+  }
+  if (r.redirected || r.status === 401) {
+    sessionEnded();
+    throw new Error(SESSION_ENDED);
+  }
   const body = await r.json().catch(() => ({ error: r.statusText }));
   if (!r.ok) throw new Error(body.error || r.statusText);
   return body;
+}
+
+const SESSION_ENDED = "Session ended";
+const SESSION_SECONDS = 10;
+let sessionOver = false;
+
+/**
+ * Cover the page (blurred) with "Session ended" and reload after a countdown: the
+ * gate then sends the browser to sign in (or to its 2FA check) and back. Once only.
+ */
+export function sessionEnded() {
+  if (sessionOver) return;
+  sessionOver = true;
+  const box = document.createElement("div");
+  box.className = "sess";
+  box.setAttribute("role", "alertdialog");
+  box.setAttribute("aria-label", SESSION_ENDED);
+  const kicker = Object.assign(document.createElement("span"),
+    { className: "kicker", textContent: "Security policy" });
+  const title = Object.assign(document.createElement("div"),
+    { className: "sesstitle", textContent: SESSION_ENDED });
+  const text = document.createElement("div");
+  text.className = "sub";
+  const now = Object.assign(document.createElement("button"),
+    { type: "button", className: "btn primary", textContent: "Sign in now" });
+  box.append(kicker, title, text, now);
+  document.body.append(box);
+  now.focus();
+
+  let left = SESSION_SECONDS;
+  const show = () => { text.textContent = `Signing in again in ${left} s`; };
+  show();
+  const tick = setInterval(() => {
+    left -= 1;
+    show();
+    if (left <= 0) location.reload();
+  }, 1000);
+  now.addEventListener("click", () => {
+    clearInterval(tick);
+    location.reload();
+  });
+}
+
+/**
+ * Keep --top-h equal to the sticky band's height (ui.css .stick), so the table's
+ * column titles stick right under it whatever wraps or shows in the band.
+ */
+export function stickyTop(band) {
+  const set = () => document.documentElement.style.setProperty("--top-h", band.offsetHeight + "px");
+  new ResizeObserver(set).observe(band);
+  set();
 }
 
 /** Whole number from an input within [min, max], else null; shows/hides errEl. */

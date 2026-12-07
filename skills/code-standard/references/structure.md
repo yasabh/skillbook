@@ -20,7 +20,7 @@ real and stated. Internal networks often cannot reach CDNs.
 ```
 static/
   index.html  app.css  app.js  (state.js  table.js  data.js when split, see js.md)
-  lib/  ui.js  ui.css          ← copied from skillbook, NEVER edited here
+  lib/  ui.js  ui.css  theme.js  fonts/   ← copied from skillbook, NEVER edited here
 ```
 
 - `lib/` holds only copied code, so nobody fixes it in the wrong place.
@@ -32,10 +32,13 @@ static/
 
 - `assets/ui.js`: `createStore` (Observer: set/notify/subscribe), `withBusy` and
   `loadingRow` (spinner), `$`, `esc`, `ago`, `api`, `intInRange`, `messageRow`,
-  `fillBody`, `cell`, `toggle`, `setPressed`, `showError`.
-- `assets/ui.css`: tokens (light/dark), buttons, segmented control, switch, spinner,
-  banner, dense table, dialog.
-- New page: MUST copy both into `static/lib/` and import them; NEVER rewrite them.
+  `fillBody`, `cell`, `toggle`, `setPressed`, `showError`, `sessionEnded` (also
+  called by `api` on a redirect or 401), `stickyTop` (sticky band height for `ui.css`).
+- `assets/ui.css`: tokens (light/dark), fonts, site mark, theme button, buttons,
+  segmented control, switch, spinner, banner, table, kicker, dialog, session overlay.
+- `assets/theme.js`: classic script in `<head>`; applies the saved theme before paint and
+  wires every `[data-theme-toggle]` button. `assets/fonts/`: the two `.woff2` files.
+- New page: MUST copy all of them into `static/lib/` and load them; NEVER rewrite them.
 - The first line carries the version (`v1`). A fix goes into skillbook first, then is
   copied into every project that uses it. Changing a helper: grep every caller first.
 

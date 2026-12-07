@@ -35,6 +35,12 @@ reader first (what it is, try it, how it works, run it for real), same titles
 in every repo, every command verified or marked `UNVERIFIED`, no broken links,
 no secret values.
 
+## User guide
+
+An app with a UI for non-developers SHOULD get a user guide artifact, linked from README
+Quick start: per feature where to find it, numbered steps, a picture of the screen.
+Pictures MUST render the UI preview's markup in a shadow root; NEVER share the guide's CSS.
+
 ## CLAUDE.md
 
 Short and scannable (~100 lines); a long one gets skimmed and its important

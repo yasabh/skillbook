@@ -6,7 +6,6 @@ Read with `SKILL.md` §2. MUST/NEVER = hard rule; SHOULD = default.
 
 - ES modules (`<script type="module">`, named exports): strict by default. `const`
   unless it changes, then `let`; NEVER `var`, NEVER `require` mixed with `import`.
-- NEVER inline `<script>`, `<style>`, `style=""` or `onclick=""`: they block a strict CSP.
 - **State → render via an Observer store** (`createStore` in `lib/ui.js`): change state
   with `store.set({...})`, or mutate and `store.notify()`; `start()` runs
   `store.subscribe(render)` once. Handlers NEVER call `render()` themselves, so none can
@@ -49,6 +48,10 @@ function blockedTitle(kind, active, blocked) {
 - SHOULD run independent requests together (`Promise.all`); debounce typing-driven
   requests or prefer an explicit Search/Enter.
 - Poll only while something is pending; MUST `clearInterval` when it is done.
+- Extend what exists before adding a parallel one; NEVER a second timer,
+  endpoint or copy for the same thing. E.g. a new periodic check rides the
+  existing loop (every Nth tick, or only for the items in use); a state rides
+  the existing push; a text or rule lives in one shared function or class.
 
 ## Security
 
@@ -56,8 +59,6 @@ function blockedTitle(kind, active, blocked) {
   in `esc()`, attributes included.
 - MUST `encodeURIComponent` (or `URLSearchParams`) every query value; relative API paths only.
 - NEVER `eval`, `new Function`, `setTimeout("string")`, `document.write`.
-- State changes MUST be POST + JSON (the server checks `Origin`).
-- The browser check is comfort only; the server MUST validate again.
 - NEVER secrets or tokens in the script or in `localStorage`; the session is an
   `HttpOnly` cookie. Random ids: `crypto.randomUUID()`, NEVER `Math.random`.
 - Data keyed by outside input goes in a `Map`, not `{}` (a `__proto__` key would alter

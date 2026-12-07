@@ -29,9 +29,13 @@ Keep the current variant unless there is a measured reason to change.
   reports are about Alpine's distro package built with `-Os`, not the official image.
   musl can still lose on malloc-heavy or multi-threaded work.
 - Size differences are tens of MB; data volumes dwarf them.
+- `docker image inspect .Size` on the containerd store is the compressed size;
+  compare sizes with `docker image ls`.
 - If it matters, **measure** one candidate (image size, CPU of the real workload) instead
   of a variant matrix or forum consensus. CVE counts across distros are not comparable.
 - Bigger security wins than the base: non-root `USER`, multi-stage builds, no pip cache.
+- Check what a dependency ships for other OSes (node-pty `prebuilds/` = 58 MB of
+  macOS/Windows binaries) and delete it in the build stage.
 - Alpine tools are busybox, not GNU: e.g. `df` has no `--output` (use `df -P` + `awk`).
   Test scripts in the image itself, or `apk add coreutils`.
 
@@ -58,6 +62,13 @@ Keep the current variant unless there is a measured reason to change.
 Bind mounts from WSL `/mnt/...` paths may arrive as empty directories; pipe files via
 stdin or `docker cp` instead.
 
+- Trial-build under a separate tag (`<proj>-trial/<svc>`) and smoke-test it (`run -d
+  --rm`, wait for healthy), so running containers are untouched until the deploy.
+- A native module too old for the new runtime (node-pty 0.10 on Node 26): force a newer
+  version with `npm pkg set`, patch the renamed API with `sed` + `grep -q` guard, and if
+  upstream's lockfile is out of sync, commit the lockfile from a passing `--target build`
+  image and use `npm ci`.
+
 **Patches on vendor files** (sed rebranding, asset swaps): make the build fail when the
 target is missing, so the next release cannot break them silently:
 
@@ -68,14 +79,13 @@ RUN set -e; for f in /usr/share/grafana/public/build/static/img/grafana_icon.*.s
 
 ## Roll out
 
-- Back up data volumes first (SQLite: `sqlite3` backup API inside the container, not a
-  file copy, because of WAL). Majors may write data the old version can't read.
-- One service at a time, lowest risk first: language images, then metrics, logs, then UI
+- Backup: SQLite via the `sqlite3` backup API inside the container, not a file copy
+  (WAL).
+- Order: language images, then metrics, logs, then UI
   (`docker compose up -d --build <svc>`). If the user builds all at once, check all.
 - `--no-deps` on any service with `depends_on`: without it compose may recreate those
   services too (it once restarted an auth service and signed every user out).
 - After deploy: versions (`buildinfo`, `/api/health`, `python -V`), readiness, scrape
   targets, old data still queryable, error logs after warm-up, CPU/RAM vs before.
-- Errors in the first seconds (e.g. Loki "empty ring", connection refused to a peer
-  still starting) are start-up races; recheck before reporting. A target that was also
-  down before the upgrade is not caused by it; check history (`up[2h]`).
+- Start-up races look like Loki "empty ring" or connection refused to a peer still
+  starting; down before the upgrade too: check history (`up[2h]`).

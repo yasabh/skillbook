@@ -67,6 +67,8 @@ what you should see. Full setup is in Getting started.
 
 ## Purpose
 Problem, people (requester, users, owners), hard constraints with reasons.
+Name people by role or team (ICT manager, BD team), NEVER by personal name:
+names go stale and the docs outlive the people.
 Rejected options: one line each with a link to its ADR.
 
 ## Features

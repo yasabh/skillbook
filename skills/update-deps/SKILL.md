@@ -56,8 +56,6 @@ and flag every major jump. Wait for the user's OK before editing anything.
   that touch this project's code or config.
 - Install and build once; run the tests (`write-tests` if the critical path has none).
 - Config and data formats: validate with the tool's own checker where one exists.
-- **Patches on vendor files** (rebranding, asset swaps): make the build fail when the
-  target is missing, so the next release cannot break them silently.
 
 ## 4. Roll out
 

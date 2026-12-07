@@ -37,6 +37,11 @@ without it?"** No → drop it.
 2. **Beyond this project?** A preference true for every project → `~/.claude/CLAUDE.md`.
    A technical lesson likely to recur on the same stack → propose for skillbook
    `references/<stack>.md`, made generic (no client names, hosts, IDs).
+   At the end of any discussion where the user decided something, or where the work
+   taught something likely to recur (a gotcha, a fix, a check that caught a bug), close
+   with one line: a skillbook proposal (skill, file, exact lines, token cost) or
+   "skillbook: no update". A skill loads only when invoked, so each user also keeps this
+   rule in `~/.claude/CLAUDE.md`.
 3. **Only for this user, point in time, or unfinished?** → memory.
 4. **Needed on most tasks in this repo, and a fresh session gets it wrong without it?**
    → `CLAUDE.md`, one line, pointing to the detail.
@@ -93,6 +98,7 @@ for what is done; nothing already in `~/.claude/CLAUDE.md`, CLAUDE.md or README.
 2. Read the existing targets (memory index, CLAUDE.md, README, lessons); plan updates vs
    new entries; note duplicates.
 3. Memory: write with the Edit/Write tools (visible diff), NEVER shell redirects.
+   MUST: open or finished work also updates that project's section in `~/.claude/pending.md`.
 4. Communication preferences: show the changed `~/.claude/CLAUDE.md` lines; write them
    once the user agrees.
 5. Repo files: hand the tagged facts to `write-docs` (it plans and asks first). Skillbook

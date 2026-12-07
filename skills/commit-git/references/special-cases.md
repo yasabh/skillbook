@@ -17,6 +17,12 @@ pull requests, or to check a message against the wrong examples at the end.
   commit>`, `This reverts commit <sha>.` and why it is being undone.
 - **Default branch in a PR repo** (protected `main`, PR history): ask first, or commit on
   a new branch.
+- **Branch flow**: branch from `main`, PR builds and tests it, only `main` releases.
+  Protect `main` (no direct push, PR with green tests) once a second person pushes.
+- **AGit PR** (no token, Forgejo/Gitea): `git push origin HEAD:refs/for/main
+  -o topic=<branch> -o title="…"`; a later push with the same topic updates it.
+  No server branch exists, so there is no Delete branch button; after merge,
+  `git switch main && git pull --ff-only && git branch -d <branch>`.
 - **Breaking change:** `!` after the type (`feat!: ...`) and a `BREAKING CHANGE: ...` footer.
 - **Squashing a whole history** (only when asked; back up first with `git bundle create`):
   NEVER `git switch --orphan` + `git add -A`: it empties the tracked tree, `.gitignore`

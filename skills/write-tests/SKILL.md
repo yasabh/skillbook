@@ -66,6 +66,8 @@ in the report instead of calling it verified.
   code starts asking the real system to filter (`get(active="true")`), the fake has to
   filter too. Otherwise the test passes for the wrong reason, or breaks for no reason.
   Update the fake in the same commit as the code.
+- The fake returns only the columns the real system returns; check a new column on the
+  live system first.
 - Prefer a real engine over a mock where it's cheap: Flask's `test_client`, JSDOM for
   injected scripts, SQLite in memory.
 - Reset module state with an `autouse` fixture, so the order tests run in never matters.
@@ -94,6 +96,9 @@ in the report instead of calling it verified.
   `PYTHONPYCACHEPREFIX` exported by `run.sh` before Python starts). Tools the project
   doesn't otherwise use run in a throwaway container (use `docker cp` rather than a bind
   mount, because the docker context may be a remote host).
+- With a remote docker context, feeding files over stdin is simplest
+  (`tar c … | docker run --rm -i … sh -c 'tar x && …'`). Node's runner needs a glob
+  (`node --test "test/*.test.js"`), not a directory.
 - Pin test dependencies (`requirements-dev.txt`: `pytest==8.4.2`), the same as runtime
   ones.
 - Delete or rewrite a test together with the behaviour it covers. A skipped test is a

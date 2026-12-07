@@ -37,3 +37,5 @@ systemd or dedicated mount points.
 - To create a subdirectory under an immutable mount point, lift `+i` on the
   parent briefly and set it again.
 - Check: `lsattr -d <mount point>` after unmounting shows `i`.
+- jq (Oniguruma): `\u` escapes in a regex character range silently match everything; use
+  `[[:cntrl:]]` for control characters, and test a validation filter with a bad input.

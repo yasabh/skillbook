@@ -30,7 +30,7 @@ difference; do not copy its content.
 | Data model | Enhanced or Standard | `pac pages list -v`; YAML in `.portalconfig` |
 | Publisher prefix | `<prefix>_` | solution publisher in make.powerapps.com |
 | Site type, visibility | Trial / Developer / Production; private / public | API `type`, `siteVisibility` (below) |
-| Git remote | Forgejo `ssh://git@git.example.com/team/<repo>.git` | `git remote -v` |
+| Git remote | Forgejo `ssh://git@<forgejo-host>/team/<repo>.git` | `git remote -v` |
 | Git SSH key | `~/.ssh/<your-key>` | the default key is refused by Forgejo; set `core.sshCommand` (§3) |
 
 **Two site IDs, not interchangeable.** The website record ID is the Dataverse
@@ -51,6 +51,12 @@ A **developer site can never be made public**: anonymous visitors are impossible
 there, whatever the table permissions say. A **Trial** site expires; record that
 in the README Deployment and operations section and ask who converts it to
 production.
+
+### Environments
+
+Environment name, ID and Dataverse URL (`https://<org>.crm4.dynamics.com/`) go in the
+project's README, never in this skill. Verify with `pac org who` before relying on them.
+An environment that holds several sites needs the §9 filter rule in every repo on it.
 
 ## 2. Tooling
 
@@ -84,7 +90,7 @@ Git setup (Forgejo refuses the default key):
 ```powershell
 git init -b main
 git config core.sshCommand 'ssh -i ~/.ssh/<your-key> -o IdentitiesOnly=yes'
-git remote add origin ssh://git@git.example.com/team/<repo>.git
+git remote add origin ssh://git@<forgejo-host>/team/<repo>.git
 ```
 
 Standard files, the same in every Power Pages repo:
@@ -264,8 +270,7 @@ mistake costs a full deploy cycle.
 - **Table permissions** guard the Web API, Liquid, lists, and forms alike. A
   permission with no web role grants nothing.
 - Scopes filter by relationship (`Global`, `Contact`, `Account`, `Self`), not by
-  column value. Anonymous users can only meaningfully get `Global`, which
-  means every visitor sees every row.
+  column value. Anonymous visitors: below.
 
 When a gated page refuses everyone, admins included, check in this order before
 touching anything:

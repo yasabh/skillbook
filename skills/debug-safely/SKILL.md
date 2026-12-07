@@ -20,6 +20,8 @@ Words: **MUST / NEVER** = hard rule. **SHOULD** = default; break it only with a 
 - MUST reproduce it, or say it does not reproduce. A fix for a bug you never saw is a guess.
 - Look where it is cheap first: the newest logs, `status`, the last deploy, the proxy in
   front. Read the logs of every hop (gateway → proxy → app), not only the app.
+- A `docker --context <remote>` command that hangs with no output: the host is
+  likely unreachable; SHOULD test `ssh -o ConnectTimeout=8 <host> echo ok` first.
 - A UI showing something odd (a colour, a blank, a wrong count): MUST first read what it
   is fed (the query result, the fields per row, the panel's mappings) before any theory
   about upstream causes. Answer once, with that evidence.

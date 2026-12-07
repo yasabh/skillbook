@@ -87,10 +87,7 @@ with read_db(api) as conn:
 - MUST validate every parameter (type, range, length, allowed values) and reject with
   400; NEVER "fix up" silently. Numbers: `str.isdecimal()` before `int()`.
 - Bodies: MUST cap `Content-Length` before reading; `json.loads` in a `try`.
-- Trust `X-Auth-User`-style headers only from the proxy's address, re-resolved
-  periodically. Read the ACL per request so a removal applies at once.
-- State changes: POST + `application/json` + matching `Origin`.
-- Static files: a fixed allow-list of URL → file; NEVER a path from the request.
+- Read the ACL per request so a removal applies at once.
 - HTML built in Python: `html.escape()` every value (a username is input too).
 - Login: one error message for a wrong user, password or code (no enumeration); every
   failed factor counts toward the same lockout; an upstream outage never counts.

@@ -1,15 +1,12 @@
 # Design
 
-Read for a new page, a redesign, or "bikin cantik". Priority order holds: maintenance,
-performance, security.
+Read for a new page, a redesign, or "bikin cantik". Priority order holds: security,
+maintenance, performance.
 
 ## Before drawing
 
-- Ask first when the request only says "desain": mockup only, or implement?
 - Name the page's one job and its user in one line. A tool people work in all day is
   dense and calm; a page people visit once may breathe more.
-- Design every state, not just the full table: loading, empty, nothing found, error,
-  pending changes, waiting for a background effect, no permission.
 
 ## Direction
 
@@ -25,10 +22,8 @@ Copied in (not loaded from outside) so the guidance can't change under us:
   when they tell the reader something.
 - One deliberate type scale; one or two families at most, clearly different if two.
   Line length under ~80 characters for prose.
-- Motion: none on its own; only to answer an action (open, expand, confirm) and show
-  what changed.
-- **This standard wins where design advice clashes**: system or self-hosted fonts, never
-  a font CDN; a working tool opens on its data, not on a hero.
+- **This standard wins where design advice clashes**: a working tool opens on its data,
+  not on a hero.
 
 ## Rules
 
@@ -37,10 +32,13 @@ Copied in (not loaded from outside) so the guidance can't change under us:
   never hidden behind a common word.
 - One accent color for primary actions and the selected state; one warning color for
   pending; one error color. Everything else neutral.
+- Inline link in running text: the text color token (`--ink`), default underline,
+  `text-underline-offset: 3px`. Never the accent color, bold or a colored border.
+- UI copy (toasts, errors, labels): no em dash; use a comma, colon or full stop.
 - Hierarchy by weight and size, not by many colors. Uppercase only for small table
   headers.
-- Dense defaults for tools: 13px body, ~28px rows, 30px controls, one toolbar line,
-  details in tooltips.
+- Dense defaults for tools: `css.md` (Dense tool layout); one toolbar line, details
+  in tooltips.
 - Destructive or shared changes: stage them visibly (highlight), then one confirm
   dialog that lists them and asks for a reason when the change is audited.
 - Labels say the outcome in plain words ("Waiting for the router to fetch the new
@@ -53,6 +51,8 @@ Copied in (not loaded from outside) so the guidance can't change under us:
   no backend.
 - Implementation: follows `html.md`, `css.md`, `js.md`; reuse the existing tokens and
   components before adding new ones.
+- After a UI change, the mockup MUST match the shipped code line by line: every text
+  (including messages from the backend), state and control; check before showing it.
 
 ## Based on (copied, not linked; don't fetch these while using the skill)
 

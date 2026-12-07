@@ -27,6 +27,7 @@ Code rules for building these live in `code-standard`; this is the audit list.
   the auth service, never the shared one; else any app there forges it through the hop.
   Not nginx `set_real_ip_from <name>`: resolved once at start, breaks on recreate.
 - Authorization (ACL) is checked in the app on every request, not only at the edge.
+- A "view-only" mode (`SKILL.md` §2 Access) → filter the upstream messages on the server.
 - Every state change: POST + `Content-Type: application/json` + matching `Origin` → a
   cross-site form cannot send that.
 
@@ -34,10 +35,17 @@ Code rules for building these live in `code-standard`; this is the audit list.
 
 - nginx redirects must not carry an internal port (`https://host:3000/...`) →
   `absolute_redirect off;` (relative `Location`).
+- `return 302 ...$uri` copies the decoded path, so `%0d%0a` becomes a header break in
+  `Location` → a fixed path, or `$request_uri` (still encoded).
 - `proxy_pass` to a variable + `resolver 127.0.0.11` so a restarted backend's new IP is
   picked up; the app port is not published on the host.
 - An nginx `add_header` inside a location drops every server-level one, HSTS included →
   `add_header_inherit merge;` at server level (nginx 1.29.3+).
+- A proxied third-party tool (ws-scrcpy, code-server…) often has extra WebSocket/HTTP
+  actions (shell, file browser, generic proxy) that name the target inside the
+  messages, where a per-resource ACL on URL params never looks → allow-list the exact
+  actions the app uses, refuse the rest. E.g. ws-scrcpy `?action=multiplex` can open an
+  adb shell on any connected device, past the ACL.
 
 ## Verify
 

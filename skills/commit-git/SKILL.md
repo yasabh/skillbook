@@ -38,7 +38,7 @@ messages when unsure about one.
     reason directly.
   - Never restate the diff; the diff already shows *what* changed.
   - No body when the subject says it all: a routine version bump, a typo, a pure rename.
-- **Never** add `Co-Authored-By` or any other trailer the user didn't ask for.
+- End every commit with `Co-Authored-By: Claude <model>` (the model that wrote it, no email); no other trailer.
 
 Right:
 
@@ -95,6 +95,10 @@ When one change can't be split:
   tokens, passwords, API keys, connection strings with credentials, private-key blocks
   (`-----BEGIN ... PRIVATE KEY-----`). A secret that reached git history must be rotated,
   not just deleted, so it must never get there.
+- Scan what is staged: `gitleaks git --pre-commit --staged`; not installed: say so and
+  point to `check-security`.
+- Public repo (`gh repo view --json visibility`): also block internal hostnames,
+  private IPs and SSH users.
 - Files the `.gitignore` is meant to exclude but that are tracked or force-added.
 - Weakened security in the diff without a stated reason (auth or TLS checks disabled,
   `privileged: true`, permissions opened up, hardening removed): point it out and ask.
@@ -107,6 +111,8 @@ When one change can't be split:
 - Only intended changes: no stray debug code, temp files, build output, editor/OS files,
   large binaries, or unrelated edits.
 - LF line endings in text files (CRLF has broken scripts on servers).
+- A changed CI workflow MUST parse (`python3 -c "import yaml,sys; yaml.safe_load(open(sys.argv[1]))" f.yml`):
+  a plain `run:` holding `": "` breaks the whole file, and CI fails in 0 s.
 - Each commit builds on its own and holds one piece of work, so it can be reverted alone.
 
 ## Steps
@@ -115,7 +121,8 @@ When one change can't be split:
 2. Run the checks above.
 3. Split the changes into pieces of work, one type each. If one file mixes two pieces of
    work, stage only the relevant hunks for each commit (e.g. `git apply --cached` with a
-   partial patch); don't lump them together.
+   partial patch); don't lump them together. Changes a few lines apart share a hunk:
+   split with `git diff -U0` and `git apply --cached --unidiff-zero`.
 4. Show the proposed commit list (messages + files) and wait for the user's OK, unless they
    already said to go ahead ("langsung", "just do it").
 5. Stage exactly those files (never `git add -A` blindly) and commit in order, using a

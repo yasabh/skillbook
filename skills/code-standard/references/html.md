@@ -25,11 +25,10 @@ Read with `SKILL.md` §2. MUST/NEVER = hard rule; SHOULD = default.
 
 ## Security
 
-- **No inline event handlers** (`onclick="..."`) and no `javascript:` URLs; handlers are
-  attached in the script. This keeps a strict CSP possible.
-- No third-party scripts, fonts or styles from CDNs.
-- Forms that change state submit through `fetch` as JSON (CSRF rule in `SKILL.md`), not
-  as a plain HTML form POST.
+- **Nothing inline**: no `<script>`, `<style>`, `style=""`, event handlers (`onclick`)
+  or `javascript:` URLs; handlers are attached in the script. This keeps a strict CSP
+  possible.
+- No third-party scripts or styles from CDNs (fonts: `css.md`).
 - Error pages from the server: plain text or escaped HTML, never the raw exception.
 
 ## Accessibility (cheap, always)
